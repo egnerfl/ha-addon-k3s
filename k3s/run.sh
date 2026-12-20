@@ -25,6 +25,18 @@ restore_sysctls() {
   echo "Restored host kernel parameters"
 }
 
+dump_cgroups() {
+  echo "--- cgroup debug ---"
+  echo "self: $(cat /proc/self/cgroup)"
+  for d in /sys/fs/cgroup /sys/fs/cgroup/init /sys/fs/cgroup/kubepods; do
+    if [ -d "$d" ]; then
+      echo "$d type=$(cat "$d/cgroup.type" 2>&1) subtree=[$(cat "$d/cgroup.subtree_control" 2>&1)] controllers=[$(cat "$d/cgroup.controllers" 2>&1)] procs=$(wc -l < "$d/cgroup.procs")"
+    else
+      echo "$d missing"
+    fi
+  done
+}
+
 # Extra API server names/IPs from the add-on option "tls_san" (comma separated)
 SAN_ARGS=""
 if [ -f /data/options.json ]; then
@@ -47,5 +59,6 @@ PID=$!
 trap 'restore_sysctls; kill -TERM $PID 2>/dev/null; wait $PID; exit 0' TERM INT
 wait $PID
 rc=$?
+[ "$rc" -ne 0 ] && dump_cgroups
 restore_sysctls
 exit $rc
