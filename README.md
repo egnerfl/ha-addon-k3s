@@ -15,6 +15,8 @@ Settings > Apps > Store > menu > Repositories, add `https://github.com/egnerfl/h
 
 The add-on version equals the k3s image tag (for example `v1.35.12-k3s1`). Renovate opens a PR when a new tag appears. Patch updates auto-merge after CI passes; minor and major updates need a manual merge.
 
-## Known limitation
+## Host kernel parameters
 
-The kubelet wants to set host kernel parameters (`vm.overcommit_memory`, `kernel.panic`, `kernel.panic_on_oops`), which are read-only inside the add-on. See the open issue for the current state.
+The kubelet sets `vm.overcommit_memory=1`, `kernel.panic=10` and `kernel.panic_on_oops=1`, which are host-wide. The add-on saves the original values in `/data/sysctl-original` when it starts and restores them when it stops. After a hard kill they stay modified until the add-on is stopped cleanly or the host reboots.
+
+The version is the k3s tag plus an optional `-rN` revision for changes to the add-on itself.

@@ -5,7 +5,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": ["/^k3s/config\\.yaml$/"],
-      "matchStrings": ["version: \"(?<currentValue>v\\d+\\.\\d+\\.\\d+-k3s\\d+)\""],
+      "matchStrings": ["version: \"(?<currentValue>v\\d+\\.\\d+\\.\\d+-k3s\\d+)(?:-r\\d+)?\""],
       "depNameTemplate": "rancher/k3s",
       "datasourceTemplate": "docker"
     }
