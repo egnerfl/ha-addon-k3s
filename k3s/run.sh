@@ -8,6 +8,20 @@ mount -o remount,rw /sys/fs/cgroup 2>&1 || echo "WARN: cgroup remount failed"
 mount -o remount,rw /proc/sys 2>&1 || echo "WARN: /proc/sys remount failed"
 mount --make-rshared / 2>/dev/null || :
 
+# cgroup v2: the container cgroup can start out threaded, which blocks the memory controller.
+# Make it a plain domain, move processes into a child group, then enable controllers for k3s.
+CG=/sys/fs/cgroup
+if [ -f "$CG/cgroup.controllers" ]; then
+  echo "cgroup initial: type=$(cat "$CG/cgroup.type") subtree=[$(cat "$CG/cgroup.subtree_control")] procs=$(wc -l < "$CG/cgroup.procs") children=[$(find "$CG" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | tr '\n' ' ')]"
+  if [ "$(cat "$CG/cgroup.type")" != "domain" ]; then
+    echo domain > "$CG/cgroup.type" 2>&1 || echo "WARN: could not set cgroup.type=domain"
+  fi
+  mkdir -p "$CG/init"
+  xargs -rn1 < "$CG/cgroup.procs" > "$CG/init/cgroup.procs" 2>/dev/null || :
+  sed -e 's/ / +/g' -e 's/^/+/' < "$CG/cgroup.controllers" > "$CG/cgroup.subtree_control" 2>&1 || echo "WARN: could not enable controllers"
+  echo "cgroup prepared: type=$(cat "$CG/cgroup.type") subtree=[$(cat "$CG/cgroup.subtree_control")]"
+fi
+
 # Keep the first saved set, so a crashed run never records modified values as the originals
 if [ ! -f "$SAVED" ]; then
   for kv in $SYSCTLS; do
@@ -28,7 +42,7 @@ restore_sysctls() {
 dump_cgroups() {
   echo "--- cgroup debug ---"
   echo "self: $(cat /proc/self/cgroup)"
-  for d in /sys/fs/cgroup /sys/fs/cgroup/init /sys/fs/cgroup/kubepods; do
+  for d in /sys/fs/cgroup /sys/fs/cgroup/init /sys/fs/cgroup/kubepods /sys/fs/cgroup/k3s; do
     if [ -d "$d" ]; then
       echo "$d type=$(cat "$d/cgroup.type" 2>&1) subtree=[$(cat "$d/cgroup.subtree_control" 2>&1)] controllers=[$(cat "$d/cgroup.controllers" 2>&1)] procs=$(wc -l < "$d/cgroup.procs")"
     else
