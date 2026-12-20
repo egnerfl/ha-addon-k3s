@@ -67,6 +67,8 @@ fi
   --write-kubeconfig-mode 0600 \
   --disable traefik \
   --disable servicelb \
+  --disable-network-policy \
+  --kube-proxy-arg=proxy-mode=nftables \
   $SAN_ARGS &
 PID=$!
 
