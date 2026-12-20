@@ -1,0 +1,37 @@
+name: k3s
+version: "v1.35.12-k3s1"
+slug: k3s
+description: Single-node k3s cluster for Home Assistant OS (hub cluster for Argo CD)
+url: https://github.com/egnerfl/ha-addon-k3s
+arch:
+  - amd64
+init: false
+boot: manual
+startup: services
+full_access: true
+apparmor: false
+kernel_modules: true
+privileged:
+  - SYS_ADMIN
+  - NET_ADMIN
+  - SYS_RESOURCE
+  - SYS_MODULE
+  - SYS_PTRACE
+  - DAC_READ_SEARCH
+  - MKNOD
+map:
+  - addon_config:rw
+ports:
+  6443/tcp: 6443
+  30080/tcp: 30080
+  30443/tcp: 30443
+ports_description:
+  6443/tcp: Kubernetes API
+  30080/tcp: NodePort HTTP
+  30443/tcp: NodePort HTTPS
+options:
+  tls_san: ""
+schema:
+  tls_san: str?
+backup_exclude:
+  - /data/**

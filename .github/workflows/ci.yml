@@ -1,0 +1,22 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add-on version matches Dockerfile image tag
+        run: |
+          df=$(sed -n 's/^FROM rancher\/k3s:\(.*\)$/\1/p' k3s/Dockerfile)
+          cv=$(sed -n 's/^version: "\(.*\)"$/\1/p' k3s/config.yaml)
+          echo "Dockerfile=$df config=$cv"
+          test -n "$df" && test "$df" = "$cv"
+      - name: Validate YAML
+        run: python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in ('repository.yaml','k3s/config.yaml')]"
+      - name: ShellCheck
+        run: shellcheck k3s/run.sh
+      - name: Build image
+        run: docker build k3s
