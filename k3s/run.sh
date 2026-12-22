@@ -1,6 +1,6 @@
 #!/bin/sh
 # Kernel parameters the kubelet wants; they are host-wide, so originals are saved and restored on stop
-SYSCTLS="vm/overcommit_memory=1 kernel/panic=10 kernel/panic_on_oops=1"
+SYSCTLS="vm/overcommit_memory=1 kernel/panic=10 kernel/panic_on_oops=1 fs/inotify/max_user_instances=8192 fs/inotify/max_user_watches=524288"
 SAVED=/data/sysctl-original
 
 # Supervisor mounts cgroups and /proc/sys read-only; k3s needs both writable
@@ -29,6 +29,10 @@ if [ ! -f "$SAVED" ]; then
     echo "$k=$(cat "/proc/sys/$k")"
   done > "$SAVED"
 fi
+
+# Many pods plus device plugins exhaust the default inotify instance limit (128)
+echo 8192 > /proc/sys/fs/inotify/max_user_instances 2>/dev/null || echo "WARN: could not raise inotify instances"
+echo 524288 > /proc/sys/fs/inotify/max_user_watches 2>/dev/null || echo "WARN: could not raise inotify watches"
 
 restore_sysctls() {
   [ -f "$SAVED" ] || return 0
