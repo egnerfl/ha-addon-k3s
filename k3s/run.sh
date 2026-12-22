@@ -59,11 +59,14 @@ if [ -f /data/options.json ]; then
   done
 fi
 
+KUBECONFIG_FILE=/config/kubeconfig.yaml
+DRAIN_TIMEOUT=150
+
 # shellcheck disable=SC2086
 /bin/k3s server \
   --node-name hub \
   --data-dir /data/k3s \
-  --write-kubeconfig /config/kubeconfig.yaml \
+  --write-kubeconfig "$KUBECONFIG_FILE" \
   --write-kubeconfig-mode 0600 \
   --disable traefik \
   --disable servicelb \
@@ -72,7 +75,29 @@ fi
   $SAN_ARGS &
 PID=$!
 
-trap 'restore_sysctls; kill -TERM $PID 2>/dev/null; wait $PID; exit 0' TERM INT
+# A stop leaves the node cordoned (see graceful_stop); undo it once the API is back
+(
+  until KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl get node hub >/dev/null 2>&1; do sleep 5; done
+  KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl uncordon hub
+) &
+
+# Pods outlive k3s and PID 1 exiting would SIGKILL them, so drain first: every pod gets SIGTERM and its grace period
+stopping=0
+graceful_stop() {
+  [ "$stopping" = 1 ] && return 0
+  stopping=1
+  echo "Stop requested: draining node (up to ${DRAIN_TIMEOUT}s)"
+  if [ -f "$KUBECONFIG_FILE" ]; then
+    KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl drain hub --ignore-daemonsets --delete-emptydir-data \
+      --force --disable-eviction --timeout="${DRAIN_TIMEOUT}s" 2>&1 || echo "WARN: drain incomplete"
+  fi
+  kill -TERM $PID 2>/dev/null
+  wait $PID
+  restore_sysctls
+  exit 0
+}
+trap graceful_stop TERM INT
+
 wait $PID
 rc=$?
 [ "$rc" -ne 0 ] && dump_cgroups
