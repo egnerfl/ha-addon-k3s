@@ -91,7 +91,7 @@ graceful_stop() {
     out=$(KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl drain hub --ignore-daemonsets --delete-emptydir-data \
       --force --disable-eviction --timeout="${DRAIN_TIMEOUT}s" 2>&1) || echo "WARN: drain incomplete (rc=$?)"
     echo "$out"
-    { date; echo "$out"; } > /data/last-stop.log
+    { date; echo "$out"; } > /config/last-stop.log
   else
     echo "WARN: no kubeconfig, skipping drain"
   fi
