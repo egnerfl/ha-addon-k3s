@@ -1,5 +1,5 @@
 name: k3s
-version: "v1.35.12-k3s1-r12"
+version: "v1.35.12-k3s1-r13"
 slug: k3s
 description: Single-node k3s cluster for Home Assistant OS (hub cluster for Argo CD)
 url: https://github.com/egnerfl/ha-addon-k3s
@@ -27,10 +27,12 @@ ports:
   6443/tcp: 6443
   30080/tcp: 80
   30443/tcp: 443
+  32400/tcp: 32400
 ports_description:
   6443/tcp: Kubernetes API
   30080/tcp: NodePort 30080 (Traefik web) on host port 80
   30443/tcp: NodePort 30443 (Traefik websecure) on host port 443
+  32400/tcp: NodePort 32400 (Plex direct, advertised as the LAN connection)
 options:
   tls_san: ""
 schema:
