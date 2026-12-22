@@ -24,3 +24,13 @@ The version is the k3s tag plus an optional `-rN` revision for changes to the ad
 ## Networking
 
 HAOS kernels have no legacy iptables support (no `multiport`, `statistic`, `REJECT` match/target), so kube-proxy runs in nftables mode and the iptables-based network policy controller is disabled.
+
+## Published ports
+
+| Container port | Host port | Purpose |
+| --- | --- | --- |
+| 6443 | 6443 | Kubernetes API |
+| 30080 | 80 | NodePort 30080, the Traefik web entrypoint |
+| 30443 | 443 | NodePort 30443, the Traefik websecure entrypoint |
+
+Host ports 80 and 443 must be free: stop (and set to manual start) any other add-on that publishes them, such as Nginx Proxy Manager, before starting this one. A host port can also be changed per installation under the add-on's Network settings without a new version.
