@@ -1,5 +1,5 @@
 name: k3s
-version: "v1.35.12-k3s1-r13"
+version: "v1.35.12-k3s1-r14"
 slug: k3s
 description: Single-node k3s cluster for Home Assistant OS (hub cluster for Argo CD)
 url: https://github.com/egnerfl/ha-addon-k3s
@@ -38,4 +38,4 @@ options:
 schema:
   tls_san: str?
 backup_exclude:
-  - /data/**
+  - f64f0fb3_k3s/k3s

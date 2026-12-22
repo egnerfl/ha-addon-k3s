@@ -9,7 +9,7 @@ Settings > Apps > Store > menu > Repositories, add `https://github.com/egnerfl/h
 - Turn off **Protection mode** (k3s needs privileges). Boot is `manual` by default.
 - Option `tls_san`: extra names/IPs for the API server certificate, comma separated.
 - The kubeconfig is written to the add-on config folder (`/addon_configs/<slug>/kubeconfig.yaml`); replace `127.0.0.1` with the host address.
-- Data lives in `/data` and is excluded from HA backups.
+- Data lives in `/data/k3s` and is excluded from HA backups (Supervisor matches `backup_exclude` against the full host path, so the pattern is the directory suffix `<slug>/k3s`; `/data/**` never matched).
 
 ## Versioning
 
