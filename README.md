@@ -19,6 +19,10 @@ The add-on version equals the k3s image tag (for example `v1.35.12-k3s1`). Renov
 
 The kubelet sets `vm.overcommit_memory=1`, `kernel.panic=10` and `kernel.panic_on_oops=1`, which are host-wide. The add-on saves the original values in `/data/sysctl-original` when it starts and restores them when it stops. After a hard kill they stay modified until the add-on is stopped cleanly or the host reboots.
 
+## Watchdog
+
+`watchdog` checks the API port 6443 every 30 s; with the Watchdog switch on, the Supervisor restarts the add-on when the port stops answering or the container exits unexpectedly. A restart goes through the graceful stop below.
+
 ## Stopping
 
 On stop the add-on drains the node first, so every pod gets SIGTERM and its own grace period (SQLite apps close cleanly), then stops k3s. Pods outlive k3s, and PID 1 exiting would SIGKILL them. The node is cordoned afterwards and uncordoned automatically on the next start. The Supervisor stop timeout is 240 s (`timeout` in `config.yaml`), the drain itself is limited to 150 s.

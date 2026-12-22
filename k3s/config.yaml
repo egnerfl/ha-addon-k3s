@@ -1,5 +1,5 @@
 name: k3s
-version: "v1.35.12-k3s1-r7"
+version: "v1.35.12-k3s1-r8"
 slug: k3s
 description: Single-node k3s cluster for Home Assistant OS (hub cluster for Argo CD)
 url: https://github.com/egnerfl/ha-addon-k3s
@@ -8,6 +8,7 @@ arch:
 init: false
 boot: manual
 timeout: 240
+watchdog: "tcp://[HOST]:[PORT:6443]"
 startup: services
 full_access: true
 apparmor: false
