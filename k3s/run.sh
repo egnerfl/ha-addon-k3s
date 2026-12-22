@@ -60,6 +60,10 @@ if [ -f /data/options.json ]; then
 fi
 
 KUBECONFIG_FILE=/config/kubeconfig.yaml
+# k3s is a multi-call binary: "k3s kubectl" breaks here, argv[0]=kubectl works
+KUBECTL=/tmp/kubectl
+ln -sf /bin/k3s "$KUBECTL"
+echo "kubectl self-check: $("$KUBECTL" version --client 2>&1 | head -1)"
 DRAIN_TIMEOUT=150
 
 # shellcheck disable=SC2086
@@ -77,8 +81,8 @@ PID=$!
 
 # A stop leaves the node cordoned (see graceful_stop); undo it once the API is back
 (
-  until KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl get node hub >/dev/null 2>&1; do sleep 5; done
-  KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl uncordon hub
+  until KUBECONFIG="$KUBECONFIG_FILE" "$KUBECTL" get node hub >/dev/null 2>&1; do sleep 5; done
+  KUBECONFIG="$KUBECONFIG_FILE" "$KUBECTL" uncordon hub
 ) &
 
 # Pods outlive k3s and PID 1 exiting would SIGKILL them, so drain first: every pod gets SIGTERM and its grace period
@@ -88,7 +92,7 @@ graceful_stop() {
   stopping=1
   echo "Stop requested: draining node (up to ${DRAIN_TIMEOUT}s)"
   if [ -f "$KUBECONFIG_FILE" ]; then
-    out=$(KUBECONFIG="$KUBECONFIG_FILE" /bin/k3s kubectl drain hub --ignore-daemonsets --delete-emptydir-data \
+    out=$(KUBECONFIG="$KUBECONFIG_FILE" "$KUBECTL" drain hub --ignore-daemonsets --delete-emptydir-data \
       --force --disable-eviction --timeout="${DRAIN_TIMEOUT}s" 2>&1) || echo "WARN: drain incomplete (rc=$?)"
     echo "$out"
     { date; echo "$out"; } > /config/last-stop.log
