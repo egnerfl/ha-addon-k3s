@@ -11,7 +11,7 @@ jobs:
       - name: Add-on version matches Dockerfile image tag
         run: |
           df=$(sed -n 's/^FROM rancher\/k3s:\(.*\)$/\1/p' k3s/Dockerfile)
-          cv=$(sed -n 's/^version: "\(.*\)"$/\1/p' k3s/config.yaml | sed 's/-r[0-9]*$//')
+          cv=$(sed -n 's/^version: "\(.*\)"$/\1/p' k3s/config.yaml | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)\.[0-9]+$/v\1-k3s\2/')
           echo "Dockerfile=$df config=$cv"
           test -n "$df" && test "$df" = "$cv"
       - name: Validate YAML
