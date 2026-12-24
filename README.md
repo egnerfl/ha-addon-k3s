@@ -13,7 +13,7 @@ Settings > Apps > Store > menu > Repositories, add `https://github.com/egnerfl/h
 
 ## Versioning
 
-The add-on version equals the k3s image tag (for example `v1.35.12-k3s1`). Renovate opens a PR when a new tag appears. Patch updates auto-merge after CI passes; minor and major updates need a manual merge.
+The add-on version is `X.Y.Z.K.R` for the k3s image tag `vX.Y.Z-k3sK` plus an add-on revision R (for example `1.35.12.1.17` is `v1.35.12-k3s1`, revision 17). Home Assistant only offers an update when the new version compares as newer, and the old `v1.35.12-k3s1-rN` form never did (the update entity stayed off and the button stayed disabled). Dotted numbers compare correctly, including `.9` to `.10`. Renovate opens a PR when a new tag appears. Patch updates auto-merge after CI passes; minor and major updates need a manual merge.
 
 ## Host kernel parameters
 
@@ -27,7 +27,7 @@ The kubelet sets `vm.overcommit_memory=1`, `kernel.panic=10` and `kernel.panic_o
 
 On stop the add-on drains the node first, so every pod gets SIGTERM and its own grace period (SQLite apps close cleanly), then stops k3s. Pods outlive k3s, and PID 1 exiting would SIGKILL them. The node is cordoned afterwards and uncordoned automatically on the next start. The Supervisor stop timeout is 240 s (`timeout` in `config.yaml`), the drain itself is limited to 150 s.
 
-The version is the k3s tag plus an optional `-rN` revision for changes to the add-on itself.
+The last number is the revision for changes to the add-on itself; reset it to 1 when the k3s tag changes.
 
 ## Networking
 
