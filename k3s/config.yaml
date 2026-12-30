@@ -1,5 +1,5 @@
 name: k3s
-version: "1.35.12.1.18"
+version: "1.35.12.1.19"
 slug: k3s
 description: Single-node k3s cluster for Home Assistant OS (hub cluster for Argo CD)
 url: https://github.com/egnerfl/ha-addon-k3s
@@ -29,12 +29,24 @@ ports:
   30443/tcp: 443
   32400/tcp: 32400
   30444/tcp: 8920
+  47984/tcp: 47984
+  47989/tcp: 47989
+  48010/tcp: 48010
+  47998/udp: 47998
+  47999/udp: 47999
+  48000/udp: 48000
 ports_description:
   6443/tcp: Kubernetes API
   30080/tcp: NodePort 30080 (Traefik web) on host port 80
   30443/tcp: NodePort 30443 (Traefik websecure) on host port 443
   32400/tcp: NodePort 32400 (Plex direct, advertised as the LAN connection)
   30444/tcp: NodePort 30444 (Traefik jellyfin entrypoint) on host port 8920
+  47984/tcp: Sunshine HTTPS (Moonlight pairing, hostNetwork pod)
+  47989/tcp: Sunshine HTTP (Moonlight serverinfo, hostNetwork pod)
+  48010/tcp: Sunshine RTSP (hostNetwork pod)
+  47998/udp: Sunshine video (hostNetwork pod)
+  47999/udp: Sunshine control (hostNetwork pod)
+  48000/udp: Sunshine audio (hostNetwork pod)
 options:
   tls_san: ""
 schema:
